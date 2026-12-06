@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Datová detektivka · Mapa DMP · EOSC CZ</title>
+<style>
+:root{--bg:#09141d;--s:#142530;--s2:#1c303b;--s3:#233b46;--stroke:#35535e;--ink:#edf8f5;--muted:#aac5c8;--teal:#79e0d0;--gold:#f4cc87;--green:#a2ecc0;--red:#fac2b2;--warn:#4d322c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 12% 0%,#1c4248 0%,transparent 38%),linear-gradient(143deg,#0e202c,#09141d 72%);font:15.5px/1.53 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+button,textarea,select{font:inherit}button{cursor:pointer}
+button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.42;cursor:not-allowed}
+a{color:#9ce8d6}h1,h2,h3,p{margin-top:0}h1{font-size:clamp(27px,3.2vw,42px);line-height:1.13;letter-spacing:-.025em}h2{font-size:23px;line-height:1.2}h3{font-size:16px}
+strong{font-weight:800}.wrap{max-width:1250px;margin:auto;padding:22px 24px 72px}
+.bar{border-bottom:1px solid #ffffff24;background:#091822df;backdrop-filter:blur(18px);position:sticky;top:0;z-index:30}
+.barinner{max-width:1250px;margin:auto;padding:12px 24px;display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center;min-width:220px}.brand-symbol{width:42px;height:42px;border:1.5px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-size:24px}.brand-title{font-weight:900;font-size:16px}.brand-sub{font-size:12px;color:var(--muted)}
+.topright{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.tag{display:inline-flex;padding:5px 9px;border:1px solid #49707a;border-radius:8px;color:#ccede7;background:#193640;font-weight:750;font-size:12px}.tag.gold{border-color:#8e7654;color:#ffe0ad;background:#3a312a}
+.kicker{color:var(--teal);font-size:12px;letter-spacing:.14em;font-weight:900;text-transform:uppercase}
+.headline{display:flex;justify-content:space-between;align-items:end;gap:20px;margin:24px 0 20px;flex-wrap:wrap}
+.headline p{margin:10px 0 0;color:var(--muted);max-width:810px}
+.card{background:linear-gradient(150deg,#192e39,#122530);border:1px solid var(--stroke);border-radius:19px;box-shadow:0 13px 32px #030d1450;overflow:hidden}
+.cardpad{padding:22px}.subtle{color:var(--muted)}.small{font-size:13px}.tiny{font-size:12px}.line{height:1px;background:#3d5862;margin:20px 0}
+button.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid #61beb2;background:#246e69;color:#fff;border-radius:11px;padding:12px 16px;font-weight:850;min-height:44px;transition:background .17s,transform .15s;white-space:normal}
+button.btn:hover:not(:disabled){background:#318b83;transform:translateY(-1px)}
+button.btn.gold{border-color:#f4cc87;background:#f0c37d;color:#182630}
+button.btn.gold:hover:not(:disabled){background:#ffe2a8}
+button.btn.ghost{background:transparent;border-color:#57717a;color:#d2e9e7}
+button.btn.ghost:hover:not(:disabled){background:#253d47}
+button.btn.alert{background:#633c3b;border-color:#a17a76}
+.btnrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:20px}
+.mapcard{padding:16px 20px 10px;margin-bottom:20px;border-radius:20px;background:linear-gradient(130deg,#142c37,#10232d);border:1px solid #3a5c63;box-shadow:inset 0 1px 0 #9fffe210}
+.maphead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:6px}
+.maphead h2{font-size:16px;margin:0}.maphead .subtle{font-size:12px}
+#mapGraphic{width:100%;overflow-x:auto}#mapGraphic svg{display:block;width:100%;min-width:590px;max-height:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:20px;align-items:start}
+.side{display:grid;gap:16px;position:sticky;top:91px}
+.sidebox{padding:17px;background:#152a35;border-radius:17px;border:1px solid #35525a}
+.doctor{background:linear-gradient(145deg,#352b39,#252430);border:1px solid #9e7b67;border-radius:16px;padding:16px;color:#f9e9d4;box-shadow:0 14px 35px #08081242}
+.doctor-head{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.doctor-avatar{width:63px;height:69px;object-fit:contain;border:1px solid #d6ac75;border-radius:12px;background:#56424a;padding:3px;box-shadow:inset 0 0 0 1px #1f1924;flex:none}
+.doctor strong{color:#ffdfab;font-size:16px}.doctor small{display:block;font-size:12px;color:#dfc7b8;line-height:1.25;margin-top:3px}
+.doctor-quote{font-size:15px;font-style:italic;line-height:1.52;border-left:3px solid #ecc27f;padding-left:12px;color:#ffe7c2;margin-top:8px;min-height:65px}
+.doctor-foot{font-size:12px;color:#ebd0be;margin:11px 0 0}
+.stepper{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 14px}
+.stepper span{font-size:11px;padding:6px 8px;border-radius:7px;background:#203741;border:1px solid #3b5863;color:#a9c6c9}
+.stepper span.active{border-color:#e6c078;background:#51412b;color:#ffe5b2;font-weight:900}
+.chapterlist{color:#bdd7d4;font-size:12px;line-height:1.6}
+.missionHead{padding:24px 25px 18px;border-bottom:1px solid #3b5862;background:linear-gradient(132deg,#23404a,#162b36)}
+.missionHead h2{font-size:29px;margin:6px 0 7px}.missionHead .subtle{font-size:13px;margin:0}
+.missionMain{padding:22px 25px 25px}
+.scene{border:1px solid #426269;background:linear-gradient(130deg,#1a3740,#172e3b);border-radius:14px;padding:17px 18px;margin-bottom:19px}
+.scene .kicker{color:#f3ce92}.scene p{margin:5px 0 0}
+.question{font-size:19px;font-weight:850;line-height:1.4;margin:8px 0 17px}
+.options{display:grid;gap:10px}
+.option{display:flex;align-items:flex-start;gap:12px;background:#1c3440;border:1px solid #425b64;border-radius:12px;padding:12px 13px;cursor:pointer;min-height:54px}
+.option:hover{border-color:#83b5a7;background:#223e49}
+.option:has(input:checked){border-color:#e4c17a;background:#3b3e39;box-shadow:inset 0 0 0 1px #e4c17a55}
+.option input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:#e6c17e}
+.option .letter{color:#efca90;font-weight:900;min-width:19px}
+.matchrow{display:grid;grid-template-columns:1fr minmax(185px,45%);gap:12px;align-items:center;background:#1c3440;border:1px solid #415c68;border-radius:12px;padding:12px;margin:0 0 9px}
+.matchrow label{font-weight:650;line-height:1.35}.matchrow select{width:100%;border:1px solid #73939a;background:#0b1c25;color:#fff;padding:10px;border-radius:8px}
+.matchrow select:disabled{opacity:.88}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:19px}
+.discuss{padding:15px 17px;border:1px solid #957845;background:#392e2b;border-radius:13px;margin-top:18px}
+.discuss h3{color:#ffdfad;margin:0 0 5px}.discuss p{margin:0;font-size:14px}
+.compare{margin-top:20px;padding:18px;background:#102d34;border:1px solid #54978c;border-radius:15px}
+.compare h3{font-size:21px;margin:3px 0 8px}
+.feedback{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.feed{background:#1d3d43;border:1px solid #53797b;border-radius:12px;padding:13px;min-width:0}
+.feed.yours{background:#303935}
+.feed.good{border-color:#87c9a3}
+.feed strong{color:#f4d3a0;font-size:12px;display:block;margin-bottom:8px;text-transform:uppercase;letter-spacing:.035em}
+.feed .answer{font-size:14px;line-height:1.52;overflow-wrap:anywhere}
+.why{border-left:3px solid #75d3c1;padding-left:14px;line-height:1.5;margin:13px 0 17px;color:#deefea}
+.phasebox{background:#172d37;border:1px solid #42616b;border-radius:12px;padding:15px;margin-top:15px}
+.phases{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.phase{border:1px solid #3c555f;border-radius:9px;padding:10px;background:#152a33;font-size:12.5px}
+.phase b{display:block;color:#e9ca8b;margin-bottom:4px}.phase span{color:#c9dddf}
+label.note{display:block;margin:18px 0 8px;font-weight:850;font-size:13px;color:#f4d498}
+textarea{width:100%;min-height:115px;resize:vertical;border:1px solid #63888e;border-radius:10px;background:#0a1b25;color:#e9f9f6;padding:12px 13px}
+textarea:focus{border-color:var(--gold)}
+.helper{font-size:12px;color:#abc8c8;margin:7px 0}
+.badge{font-size:12px;display:inline-block;padding:5px 10px;border-radius:7px;background:#234f49;color:#b3f0d6;border:1px solid #569c82;font-weight:750}
+.startgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:17px 0 9px}
+.track{border:1px solid #41616b;background:#192f3b;border-radius:14px;padding:18px;text-align:left;color:#e3f5f4;min-height:128px;cursor:pointer}
+.track b{display:block;font-size:21px;color:#f4cf91;margin:0 0 7px}
+.track small{display:block;line-height:1.4;color:#bcd7d3}
+.track.active{border:2px solid #f2ca87;background:#2b3f43}
+.introBox{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.guidance{background:#1b343e;border:1px solid #456573;border-radius:14px;padding:19px}
+.guidance h3{color:#f1ce8f}.guidance p:last-child{margin-bottom:0}
+.finalTitle{text-align:center;font-size:27px;color:#ffe1a3}
+.finalStamp{text-align:center;letter-spacing:.1em;font-size:15px;font-weight:900;color:#a3efc4;border:1px dashed #5da883;border-radius:12px;padding:10px 18px;width:max-content;max-width:100%;margin:0 auto 12px;transform:rotate(-1deg)}
+.finalExplain{max-width:700px;text-align:center;margin:0 auto 14px;color:#c7d9db}
+.finalMap{border:1px solid #44646e;background:#0b1d27;border-radius:12px;padding:12px;margin:17px 0}
+.finalMap svg{width:100%;max-height:350px}
+.reportItem{padding:16px 0;border-bottom:1px solid #48636e}
+.reportItem h3{color:#f3d199;margin:0 0 8px}.reportItem p{margin:6px 0}
+.copyFallback{display:none;margin-top:13px}.copyFallback.show{display:block}
+.status{font-size:13px;color:#a1e3c8;margin:11px 0}
+.hidden,[hidden]{display:none!important}
+.printOnly{display:none}
+.footer{font-size:12px;color:#a8c2c6;margin-top:26px;border-top:1px solid #3e5560;padding:15px 0}
+@media(max-width:970px){.grid{grid-template-columns:1fr}.side{position:static;display:grid;grid-template-columns:1fr 1fr}.introBox{grid-template-columns:1fr}}
+@media(max-width:640px){.wrap{padding:16px 14px 45px}.barinner{padding:10px 14px}.missionHead{padding:20px}.missionMain{padding:18px}.side,.startgrid,.phases,.feedback{grid-template-columns:1fr}.matchrow{grid-template-columns:1fr}.headline{margin:14px 0}.btnrow,.actions{align-items:stretch}.btnrow button,.actions button{flex:1 1 100%}.cardpad{padding:18px}h1{font-size:29px}.mapcard{padding:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+@media print{
+ body{background:#fff!important;color:#111!important;font:11pt/1.4 Arial,sans-serif}
+ .bar,.headline,.mapcard,.gameLayout,.screen,.footer,.noPrint{display:none!important}
+ #printArea{display:block!important;padding:0;max-width:none}
+ .printOnly{display:block!important}
+ .printArea h1{font-size:23pt;color:#111}.printArea h2{font-size:14pt;color:#111;break-after:avoid}
+ .printArea .printSection{break-inside:avoid;border-bottom:1px solid #999;padding-bottom:10pt;margin:0 0 14pt}
+}
+
+/* Workshop vylepšení: jasné rozhodovací položky a výstupní tabulka */
+.repoQuiz{margin:20px 0 5px;padding:16px 17px;border:1.5px solid #9ab6b5;border-radius:13px;background:#16323a;min-width:0}
+.repoQuiz legend{font-weight:900;color:#ffdc98;padding:0 8px}
+.repoQuiz p{margin:4px 0 12px;font-weight:750}
+.repoOptions{display:grid;gap:9px}
+.fairLesson{border:1px solid #81cfc4;background:#173940;border-radius:13px;padding:15px 17px;margin:20px 0}
+.fairLesson h4{margin:0 0 8px;font-size:17px;color:#fff0b7}
+.fairLesson h4:not(:first-child){margin-top:17px}
+.fairLesson p{margin:0 0 10px;font-size:14px}
+.phasebox{background:linear-gradient(155deg,#213f47,#18333c);border:2px solid #a5d5b7;padding:17px 18px 20px;margin-top:24px}
+.phaseHeadline{border-bottom:1px solid #72988a;padding-bottom:11px}
+.phaseHeadline .kicker{color:#c5efc4}
+.phaseHeadline h4{margin:7px 0 0;color:#ffe4ae;font-size:20px;line-height:1.22}
+.phaseTable{width:100%;border-collapse:collapse;margin-top:9px;font-size:13.5px}
+.phaseTable thead th{text-align:left;color:#ffe4b1;font-size:12px;text-transform:uppercase;letter-spacing:.04em;padding:9px 12px;background:#28464b}
+.phaseTable tbody th{text-align:left;color:#ffe2a9;width:30%;font-weight:800;vertical-align:top}
+.phaseTable tbody td{color:#ecf8f3;vertical-align:top}
+.phaseTable tbody th,.phaseTable tbody td{border-top:1px solid #577d78;padding:10px 12px}
+.phaseTable tbody tr:nth-child(even){background:#17343b}
+@media(max-width:640px){.phaseTable thead{display:none}.phaseTable tbody tr{display:block;padding:9px 0;border-top:1px solid #577d78}.phaseTable tbody th,.phaseTable tbody td{display:block;border:0;width:auto;padding:2px 5px}.phaseTable tbody td{margin-top:3px;font-size:13px}.repoQuiz{padding:12px}}
+
+
+.decisionTableWrap{overflow-x:auto;margin:15px 0}
+.decisionTable{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.decisionTable th,.decisionTable td{border:1px solid #547678;padding:10px;vertical-align:top;overflow-wrap:anywhere}
+.decisionTable thead th{color:#ffdcaa;text-align:left;background:#2b4449}
+.decisionTable tbody th{font-weight:750;background:#1b353d;width:32%;color:#e6f4f2;text-align:left}
+.decisionTable tbody td{background:#183b42}
+.decisionTable tbody td:last-child{background:#1e4542;color:#e8f8e7}
+@media(max-width:640px){
+ .decisionTable thead{display:none}
+ .decisionTable tbody tr{display:block;border:1px solid #507679;border-radius:9px;margin-bottom:10px;overflow:hidden}
+ .decisionTable tbody th,.decisionTable tbody td{display:block;border:0;width:100%;padding:10px}
+ .decisionTable tbody td::before{content:attr(data-label);display:block;color:#ffdf9d;font-weight:900;font-size:11px;text-transform:uppercase;margin-bottom:3px}
+}
+
+
+/* Užitečné zdroje a závěrečné poděkování */
+.resourcesSection{margin:23px 0 10px;padding:20px 18px;background:#162d35;border:1px solid #41636a;border-radius:14px}
+.resourcesSection>h3{color:#f3d6a7;font-size:19px;margin:0 0 6px}
+.resourcesGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:14px}
+.resourcesGroup{background:#11242d;border:1px solid #365961;border-radius:12px;padding:13px 12px}
+.resourcesGroup h4{margin:0 0 11px;font-size:14px;color:#e4eecd}
+.resource{padding:8px 0;border-bottom:1px solid #36545d;overflow-wrap:anywhere}
+.resource:last-child{border:0}
+.resource a{font-size:14px;font-weight:750;text-decoration:underline;text-underline-offset:2px}
+.resource small{display:block;color:#b1c5cc;font-size:12px;margin-top:3px;line-height:1.4}
+.creditsNote{color:#b5c8cd;font-size:12px;line-height:1.5;margin:12px 0 0}
+@media(max-width:850px){.resourcesGrid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.resourcesGrid{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<header class="bar noPrint"><div class="barinner">
+ <div class="brand"><div class="brand-symbol" aria-hidden="true">⌕</div><div><div class="brand-title">DATOVÁ DETEKTIVKA <span style="color:#f4cc87">/ MAPA DMP</span></div><div class="brand-sub">Interaktivní workshop · UHK · EOSC CZ KM 1.0.2</div></div></div>
+ <div class="topright"><span class="tag" id="branchTag">FIM · modelový projekt</span><span class="tag gold" id="topProgress">0/8 dílků</span><button class="btn ghost" id="resetBtn" title="Smazat postup uložený na tomto zařízení">Nový případ ↻</button></div>
+</div></header>
+<main class="wrap noPrint">
+ <div class="headline">
+  <div><div class="kicker">Případ č. DMP-013 · Vyšetřování zahájeno</div><h1>Osm misí. Třináct kapitol. Jedna mapa.</h1><p>Řeš samostatně, porovnejte postup při společném rozboru a teprve potom odemkni další část Mapy DMP. Výsledkem je pracovní verze rozhodnutí, ne automaticky hotový plán.</p></div>
+ </div>
+ <section class="mapcard" id="mapPanel" aria-label="Postup v Mapě DMP">
+  <div class="maphead"><h2>✦ Mapa DMP — odkryté části případu</h2><span class="subtle" id="mapHint">Každá společně probraná mise odemkne jeden dílek.</span></div>
+  <div id="mapGraphic" aria-live="polite"></div>
+ </section>
+ <section id="startScreen" class="screen">
+ <div class="introBox">
+   <div class="card cardpad"><div class="kicker">Nejprve si vyber modelový obor</div><h2 style="margin:8px 0 10px">Vstup do vyšetřování</h2><p class="subtle">Obě větve sledují stejné kapitoly českého znalostního modelu EOSC. Mění se jen příklady a situace.</p>
+   <div class="startgrid"><button class="track active" id="trackFIM"><b>⌘ FIM</b><small>Algoritmy, provozní data, modely, kód a reprodukovatelnost.</small></button><button class="track" id="trackPrF"><b>◈ PřF</b><small>Terénní měření, laboratorní data, citlivé lokality a rozhovory.</small></button></div>
+   <p class="small subtle">Obě varianty obsahují ochranu osobních a citlivých dat. Nejde o konkrétní skutečný projekt ani o právní stanovisko.</p>
+   <div class="btnrow"><button class="btn gold" id="startBtn">Otevřít první misi →</button></div><p class="creditsNote">Výuková hra vznikla ve spolupráci Oddělení pro Open Science UHK s ChatGPT (OpenAI).</p></div>
+   <div class="guidance"><div class="kicker">Jak hra funguje</div><h3>1 · Samostatná odpověď</h3><p>Vyber možnost, více možností nebo přiřaď řešení podle situace.</p><h3>2 · Společný rozbor</h3><p>Než uvidíš odpověď, prober s ostatními, proč ses rozhodl/a právě takto.</p><h3>3 · Díl mapy a DMP</h3><p>Odhal vysvětlení, oprav si pracovní formulaci a odemkni další misi.</p><p class="tiny subtle">Délka jedné mise: orientačně 6–9 minut včetně společného rozboru. Na konci lze stáhnout Word i mapu.</p></div>
+ </div>
+ </section>
+ <div class="grid gameLayout" id="gameLayout" hidden>
+   <section id="missionCard" class="card" aria-live="polite"></section>
+   <aside class="side">
+     <section class="doctor" id="doctorCard"><div class="doctor-head"><img class="doctor-avatar" src="data:image/png;base64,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" width="63" height="69" alt="Portrét Dr. Zkratky"><div><strong>Dr. Zkratka</strong><small>Akademický expert na pohodlná řešení</small></div></div><div class="doctor-quote" id="doctorQuote"></div><p class="doctor-foot" id="doctorFoot">Co je na této radě problematické?</p></section>
+     <div class="sidebox"><div class="kicker">V každé misi stejně</div><div class="stepper" id="stepper"><span class="active">1. Rozhodnutí</span><span>2. Rozbor</span><span>3. Odemčení</span></div><div class="chapterlist" id="chapterInfo"></div><div class="line" style="margin:12px 0"></div><p class="tiny subtle" style="margin:0">Zpětná vazba slouží výuce. Některá rozhodnutí závisí na právních, etických a projektových podmínkách.</p></div>
+     <div class="sidebox"><div class="kicker">Nástroje a kontext</div><p class="small subtle" style="margin:6px 0">Služby CESNET mají rozdílný účel: <a href="https://www.cesnet.cz/sluzby/datova-uloziste-3/owncloud-16" target="_blank" rel="noopener">ownCloud</a>, <a href="https://www.cesnet.cz/sluzby/datova-uloziste-3/filesender-15" target="_blank" rel="noopener">FileSender</a> a <a href="https://www.cesnet.cz/sluzby/datova-uloziste-3/datova-uloziste-13" target="_blank" rel="noopener">datová úložiště</a>.</p><p class="tiny subtle" style="margin:0">U citlivých údajů vždy ověř schválené podmínky, smluvní rámec a vhodné zabezpečení.</p></div>
+   </aside>
+ </div>
+ <section id="finalScreen" class="card cardpad screen" hidden></section>
+ <footer class="footer">Didaktická hra inspirovaná tématy českého DSW Knowledge Modelu <b>Data Management Planning KM 1.0.2</b> (EOSC CZ). Herní otázky a doporučení nejsou doslovným exportem DSW, závazným DMP ani oficiálním vyjádřením poskytovatele. Oborové projekty jsou modelové. Hra běží lokálně v prohlížeči.<br><strong>Koncepce a odborná příprava: Barbora Horáková, Oddělení pro Open Science UHK.</strong> Herní scénář a programové zpracování vznikly ve spolupráci s ChatGPT (OpenAI).</footer>
+</main>
+<div id="printArea" class="printArea printOnly" aria-hidden="true"></div>
+<script>
+const MISSIONS=[{"short":"Projekt a zdroje","chap":[1,2],"title":"Kdo, proč a z čeho?","kind":"single","icon":"⌕","phase":"Před projektovým návrhem","case":{"FIM":"Tým FIM vyvíjí model predikce spotřeby energie ve výukových budovách. Našel veřejnou časovou řadu měření z jiného projektu.","PřF":"Tým PřF zkoumá vodní režim krajiny. Našel starší dataset s údaji o srážkách a průtocích, který chce použít jako výchozí podklad."},"question":"Co musíme udělat, než existující data zahrneme do výzkumného projektu?","options":[["a","Převzít je – když jsou na internetu, jistě se mohou použít bez dalších podmínek."],["b","Ověřit původ, oprávnění k využití, kvalitu, dokumentaci a vhodnost pro náš účel."],["c","Odmítnout je a automaticky znovu nasbírat všechna data."]],"correct":"b","why":"DSW rozlišuje informace o projektu a rozhodnutí o opětovném využití dat. Dostupnost souboru sama o sobě neprokazuje licenci, kvalitu ani použitelnost. Do DMP patří také základní identifikace projektu a odpovědností.","update":["Vymezit cíl projektu a prověřit dostupné zdroje dat.","Doplnit původ a podmínky převzetí konkrétních datasetů.","Při novém zdroji nebo změně cíle znovu prověřit vhodnost a podmínky.","Zapsat skutečně použité zdroje, citace a zbývající omezení."],"example":{"FIM":"Prověříme vhodnost a oprávnění k využití existujících časových řad; do DMP uvedeme zdroje, identifikátory, omezení a odpovědnou osobu.","PřF":"Prověříme původ, dostupnost a podmínky použití hydrologických dat; v DMP upřesníme jejich kvalitu, dokumentaci a citaci."},"doctor":["„Zdroj dat? Odkaz na stránku stačí. Licence je detail pro právníky.“","„Nikdo se přece nebude ptát, odkud se ta čísla vzala.“","„Tak dobře, i já bych si měl poznamenat zdroj a podmínky.“"]},{"short":"Data a jejich vznik","chap":[3,4],"title":"Co vlastně vznikne?","kind":"multi","icon":"▤","phase":"Před sběrem dat","case":{"FIM":"Vedle veřejných energetických dat budou vznikat provozní logy aplikace, výsledky algoritmu a kód. Logy mohou obsahovat identifikátory konkrétních uživatelů.","PřF":"Projekt bude zaznamenávat měření z terénních čidel, polohu měřicích bodů a výsledky rozhovorů s místními obyvateli. Některé lokality mohou být citlivé."},"question":"Co musí být promyšleno ještě před zahájením příslušného sběru dat? Vyber všechny potřebné kroky.","options":[["a","Popsat hlavní datové sady, předpokládané formáty a původ dat."],["b","Posoudit osobní a jinak citlivé údaje, právní či etické podmínky a ochranná opatření."],["c","Uvést přesný konečný objem dat, i kdybychom ho zatím museli vymyslet."],["d","Naplánovat zacházení s identifikátory, přístupy a případnou pseudonymizací."],["e","Přislíbit zveřejnění všech surových dat bez posouzení rizik."]],"correct":["a","b","d"],"why":"Už při návrhu je nutné popsat vznikající data a vyhodnotit rizika. Reálný objem se může po pilotu zpřesnit; ochranu osobních údajů a potřebná etická opatření ale nelze odložit až na publikaci.","update":["Identifikovat zdroje, typy dat a základní rizika.","Upřesnit způsob sběru, formáty, oprávnění a bezpečnostní opatření.","Po pilotu aktualizovat objem a metody; při změně sběru znovu posoudit rizika.","Potvrdit, jaké datové sady skutečně vznikly a co lze zpřístupnit."],"example":{"FIM":"Vzniknou časové řady, aplikační logy, výsledky výpočtů a kód. Identifikátory z logů budeme posuzovat jako potenciální osobní údaje a oddělíme je od výstupů určených ke sdílení.","PřF":"Vzniknou měřené hodnoty, geodata a případně nahrávky či přepisy rozhovorů. Rizika identifikace osob a zveřejnění citlivých lokalit vyhodnotíme před sběrem."},"doctor":["„Jména v logu nejsou osobní údaje, když se jim říká ID.“","„Ať výzkum běží, etické otázky dopíšeme na konec.“","„Dobře, i citlivé souřadnice a nepřímé identifikátory se musí řešit včas.“"]},{"short":"Prostředí a CESNET","chap":[5,6],"title":"Kde budou data v bezpečí?","kind":"match","icon":"⌘","phase":"Před zpracováním","case":{"FIM":"Tým FIM má běžné pracovní soubory, chce jednorázově předat velký balíček, průběžně zpracovává objemná data a pracuje také s logy obsahujícími osobní údaje.","PřF":"Tým PřF sdílí běžné tabulky, jednorázově předává velké snímky, pracuje s objemnými měřicími daty a odděleně uchovává citlivé výpovědi respondentů."},"question":"Přiřaď k situaci vhodný typ řešení. U citlivých dat nejdřív posuď podmínky schváleného ukládání.","rows":[["a","Průběžná synchronizace běžných pracovních souborů mezi oprávněnými kolegy."],["b","Jednorázové předání většího souboru příjemci."],["c","Pracovní uložení a zpracování objemných vědeckých dat."],["d","Uložení osobních nebo jinak omezených údajů."]],"choices":[["own","CESNET ownCloud (synchronizace a sdílení)"],["send","CESNET FileSender (dočasné předání)"],["large","CESNET datová úložiště (objemná pracovní data)"],["safe","Schválené řešení po ověření pravidel pro daná citlivá data"]],"correct":{"a":"own","b":"send","c":"large","d":"safe"},"why":"ownCloud slouží k synchronizaci a sdílení, FileSender k dočasnému předání, datová úložiště CESNET k ukládání objemných vědeckých dat. Tyto služby mají různé účely a automaticky nenahrazují repozitář pro publikaci; pro citlivá data je nutné zvlášť ověřit přípustnost a podmínky.","update":["Předběžně odhadnout potřeby úložiště a přístupů.","Zapsat konkrétní pracovní prostředí, odpovědnost a ochranná opatření.","Při růstu dat, změně týmu nebo služby upravit plán ukládání a zálohování.","Potvrdit předání, vypořádání pracovních kopií a oddělení archivace od zveřejnění."],"example":{"FIM":"Běžné pracovní soubory můžeme podle schválených podmínek sdílet například přes ownCloud; velké datové kolekce vyžadují vhodnou kapacitu. Osobní logy uložíme pouze schváleným způsobem.","PřF":"Pro výměnu vhodných souborů lze využít FileSender, pro spolupráci ownCloud a pro velká data relevantní úložiště. Nahrávky respondentů budou v režimu schváleném pro jejich citlivost."},"doctor":["„Když soubor pošlu přes FileSender, je tím navždy bezpečně archivovaný.“","„Pro všechny soubory stačí jedna veřejná složka.“","„Aha! Přenos, pracovní ukládání, uchování a publikace jsou různé věci.“"]},{"short":"Podoby dat","chap":[7],"title":"Co vlastně předáme dál?","kind":"single","icon":"⇄","phase":"Během přípravy výstupů","case":{"FIM":"Výsledky výpočtů existují v interním formátu, tým má skripty a tabulkové výstupy. Cílem je, aby jiný výzkumník porozuměl datům a mohl výpočty ověřit.","PřF":"Měření jsou uložená v nativním formátu přístroje. Zpracovaná tabulka obsahuje hodnoty s jednotkami; součástí projektu jsou i protokoly měření."},"question":"Jakou podobu (distribuci) dat je vhodné připravit pro další použití?","options":[["a","Zveřejnit jen jediný interní soubor bez návodu, protože autor ví, jak ho otevřít."],["b","Naplánovat použitelné formáty, popis dat, verzi a případně nástroje k otevření či opakování analýzy."],["c","Převést všechno do PDF, včetně tabulek a kódu, bez zachování zdrojových dat."]],"correct":"b","why":"Kapitola Distributions Overview sleduje konkrétní podoby datových sad určené k různým účelům. Je třeba odlišit zdrojová data, pracovní verze, výstupy a dokumentaci; zveřejnění všech variant se automaticky nevyžaduje.","update":["Předběžně určit očekávané formáty výstupů.","Popsat plánované distribuce a jejich vztah k datasetům.","Otestovat export a ověřit úplnost dokumentace a verzí.","Potvrdit skutečnou zveřejněnou/uchovanou podobu a její citaci."],"example":{"FIM":"Vedle interních modelových souborů připravíme podle možností strojově čitelný výstup a dokumentaci prostředí, parametrů a skriptů potřebných pro interpretaci.","PřF":"K nativním souborům přístroje připravíme podle účelu standardní tabulku naměřených hodnot, jednotky, popis metodiky a vazbu na protokoly."},"doctor":["„Jedna tajemná přípona úplně stačí. Komu to nepůjde otevřít, ať si koupí stejný software.“","„README? Drahý luxus, soubor se přece otevírá dvojklikem.“","„Dobře, samotný soubor bez kontextu nemusí být znovu použitelný.“"]},{"short":"Pořádek a metadata","chap":[8,9],"title":"Rozluštíme datové stopy","kind":"multi","icon":"≋","phase":"Průběžně při práci","case":{"FIM":"V evaluačním dotazníku k aplikaci je položka `Q3 = 16`, ale chybí kódovník. Soubor se jmenuje `final_final_2.csv` a u analytického skriptu není uvedena verze ani použité knihovny.","PřF":"Ve výstupu z měření je `T = 16`, ale není uvedena jednotka ani metoda kalibrace. Soubor je `mereni_final_final.xlsx` a chybí popis lokality a přístroje."},"question":"Které nedostatky je potřeba napravit, aby datům rozuměl někdo další? Vyber všechny.","options":[["a","Chybějící definice proměnných, jednotek, kódů či metodických zkratek."],["b","Nejednoznačný název souboru a nezaznamenaná historie verzí."],["c","Příliš pečlivě vedené README s popisem dat a původu."],["d","Chybějící informace o původu, zpracování a použitých nástrojích."],["e","To, že tabulka obsahuje více než jeden sloupec."]],"correct":["a","b","d"],"why":"Metadata a dokumentace mají vysvětlit význam hodnot, jednotky, metodiku, původ a úpravy dat. README, kódovník, jednoznačné názvy souborů a historie verzí pomáhají reprodukovatelnosti.","update":["Navrhnout základní pravidla názvů a dokumentace.","Zavést README/kódovník a určený způsob evidence změn.","Doplňovat metadata při vzniku a úpravách dat, kontrolovat jednotky a kódy.","Uzavřít dokumentaci a propojit ji s publikovanou či archivovanou verzí."],"example":{"FIM":"K datovým tabulkám připojíme datový slovník, historii verzí a README s popisem vstupů, výstupů a verzí skriptů či knihoven.","PřF":"Uvedeme veličiny, jednotky, kalibraci, přístroj, místo a způsob sběru; dokumentaci a změny budeme průběžně aktualizovat."},"doctor":["„Hodnota 16? To určitě všichni poznají. Kódovník jen zabírá místo.“","„final_final_2_vážně_poslední.xlsx je naprosto profesionální systém verzí.“","„Tak jo, jednotky a význam kódů nejsou telepatie.“"]},{"short":"Uchování","chap":[10],"title":"Co zůstane po projektu?","kind":"single","icon":"▣","phase":"Před ukončením projektu","case":{"FIM":"Projekt končí. Tým má zdrojové výsledky, trénovací data různých licencí, modelové soubory a obrovské množství dočasných výpočetních mezisouborů.","PřF":"Projekt končí. Tým má původní měření, kalibrační protokoly, citlivé lokality, upravené tabulky a dočasné kopie."},"question":"Který plán uchování je nejvhodnější?","options":[["a","Přesunout všechno beze změny do veřejné složky a považovat to za archiv."],["b","Rozhodnout, co má dlouhodobou hodnotu, jak se to ochrání, na jak dlouho, za jakých podmínek a s jakými náklady."],["c","Po publikaci článku ihned smazat všechna data a dokumentaci."]],"correct":"b","why":"Uchování, běžné pracovní ukládání a veřejná publikace nejsou totéž. Doba uchování závisí na pravidlech projektu, povinnostech, hodnotě dat a bezpečnostních požadavcích. Není automaticky správné ani uchovat všechno, ani všechno odstranit.","update":["Odhadnout datový objem a potřebu uchování.","Zvolit předběžná kritéria, místo, odpovědnost a náklady.","Průběžně ověřovat objem, kvalitu a udržitelnost zvoleného řešení.","Uzavřít rozhodnutí o uchování, přístupech, nákladech a bezpečném vypořádání kopií."],"example":{"FIM":"Pro výsledná data, zdrojový kód a relevantní podklady určíme režim dlouhodobého uchování; dočasné mezisoubory posoudíme podle potřeb reprodukovatelnosti a pravidel projektu.","PřF":"Uchováme vědecky významná měření a dokumentaci podle stanovených lhůt, citlivé lokality oddělíme a pracovní kopie vypořádáme bezpečným způsobem."},"doctor":["„Archiv? Otevřu složku Staré a je vyřešeno.“","„Když časopis přijme článek, můžeme vyhodit i protokoly.“","„Uchování musí mít jasný důvod, správu a časový plán.“"]},{"short":"FAIR a repozitáře","chap":[11,12],"title":"Co zveřejnit, ochránit nebo smazat?","kind":"match","icon":"⚿","phase":"Při plánování sdílení a před zveřejněním","case":{"FIM":"Výzkum predikce spotřeby energie skončil. Tým třídí výsledné tabulky, uživatelské logy, bezpečnostně citlivé informace a dočasné soubory. U každé položky rozhodni o dalším osudu.","PřF":"Výzkum vodního režimu krajiny skončil. Tým třídí ověřená měření, přepisy rozhovorů, citlivé lokality, původní nahrávky a dočasné kopie. U každé položky rozhodni o dalším osudu."},"question":"Přiřaď každé položce nejvhodnější postup. Vycházej z popsaných podmínek; v reálném projektu vždy ověř práva, etiku a lhůty.","rows":{"FIM":[["a","Ověřená agregovaná výsledná tabulka bez identifikátorů a bez omezení pro sdílení."],["b","Výzkumně hodnotné logy s osobními údaji; existuje právní základ a schválený postup pro posouzení žádostí o přístup."],["c","Bezpečnostně citlivé podklady potřebné pro ověření výsledků, které se nesmějí veřejně zpřístupnit."],["d","Dočasné výpočetní kopie bez další vědecké hodnoty; potřebné výsledky jsou ověřeně uchovány a lhůty umožňují odstranění."],["e","Katalogový záznam datasetu s bezpečným popisem, metodou sběru a kontaktem, bez osobních údajů."]],"PřF":[["a","Ověřená měření s dostatečnou dokumentací, bez citlivých lokalit a bez omezení pro sdílení."],["b","Výzkumně hodnotné přepisy rozhovorů umožňující nepřímou identifikaci; existuje právní základ a schválený režim žádostí o přístup."],["c","Přesné souřadnice hnízd chráněných druhů, jejichž zveřejnění by mohlo ohrozit lokality."],["d","Duplicitní pracovní náhledy snímků; originály a potřebná dokumentace jsou ověřeně uchovány a lhůty umožňují odstranění."],["e","Bezpečný veřejný popis datasetu včetně metodiky, oboru a kontaktních údajů pracoviště."]]},"choices":[["open","Zveřejnit v odpovídajícím repozitáři (pokud to práva a rizika dovolí)"],["controlled","Zpřístupnit v režimu řízeného přístupu (po posouzení žádosti)"],["keep","Uchovat neveřejně podle stanoveného režimu a lhůty"],["delete","Bezpečně odstranit, až to dovolují pravidla a lhůty"]],"correct":{"a":"open","b":"controlled","c":"keep","d":"delete","e":"open","__repo":"b"},"why":"FAIR ≠ otevřená data. Data mohou být dohledatelná a jejich přístupové podmínky jasně popsané, i když vyžadují ověření oprávnění nebo musejí zůstat neveřejná. Bezpečná metadata lze často publikovat samostatně. Repozitář vybíráme až po posouzení oboru, typu dat, citlivosti a požadavků projektu; pracovní cloud či FileSender nejsou automaticky repozitář. Mazání je vhodné jen tehdy, pokud nebrání právní, etické, smluvní ani vědecké povinnosti.","update":["Předběžně určit, které typy dat mohou být otevřené, omezené či neveřejné; zjistit podmínky poskytovatele.","Doplnit plán sdílení, režimy přístupu, kandidátní typ repozitáře a odpovědnost za rozhodnutí.","Při změně souhlasů, citlivosti, licencí či složení dat přehodnotit přístup a metadata.","Před zveřejněním prověřit konkrétní repozitář, licence, PID, metadata, případné embargo; po uplynutí lhůt posoudit odstranění kopií."],"example":{"FIM":"Veřejně zpřístupníme ověřené agregované výsledky a bezpečný katalogový popis. Pro identifikovatelné logy stanovíme režim řízeného přístupu nebo neveřejného uchování podle oprávnění. Pro výslednou datovou sadu ověříme oborově vhodný repozitář, trvalý identifikátor, metadata, licenci a pravidla přístupu.","PřF":"Ověřená měření bez omezení a bezpečná metadata budou kandidátem na otevřené zveřejnění. Citlivé lokality a osobní výpovědi zpřístupníme jen při splnění příslušných podmínek nebo je uchováme neveřejně. Repozitář zvolíme podle oboru, citlivosti, práv, PID a přístupových možností."},"doctor":["„FAIR? To znamená zveřejnit úplně všechno, včetně jmen a souřadnic!“","„Repozitář? Stačí přece sdílená složka. A co se nevejde, smažeme hned.“","„Takže FAIR neznamená všechno otevřít. A podmínky přístupu musím taky zaznamenat.“"],"repoQuiz":{"question":"Který postup je při výběru repozitáře správný?","options":[["a","Vybrat první veřejnou složku nebo cloud – hlavně že odkaz funguje."],["b","Prověřit oborovou vhodnost, podmínky projektu, citlivost dat, PID, metadata, licence, režim přístupu, embargo a uchování."],["c","Vybrat automaticky službu pro pracovní synchronizaci – ta nahradí i publikaci dat."]],"correct":"b"}},{"short":"Další výstupy","chap":[13],"title":"Poslední důkazy ve spisu","kind":"multi","icon":"✦","phase":"Před uzavřením projektu","case":{"FIM":"Kromě dat vznikl zdrojový kód, konfigurační soubory, dokumentace experimentu, model a dočasná cache.","PřF":"Kromě dat vznikly protokoly odběru, skripty pro zpracování, návod na kalibraci přístrojů a dočasné pracovní kopie."},"question":"Které položky mohou být hodnotným dalším výzkumným výstupem, který je vhodné v DMP posoudit?","options":[["a","Zdrojový kód a skripty nutné pro reprodukovatelnost výsledků."],["b","Metodické postupy, protokoly a dokumentace měření či experimentů."],["c","Reprodukovatelné modely, schémata nebo jiné znovupoužitelné výstupy."],["d","Každý nahodilý dočasný cache soubor, bez ohledu na hodnotu a omezení."],["e","Soukromé zprávy zaměstnanců, které s výsledky nesouvisejí."]],"correct":["a","b","c"],"why":"Kapitola Other outputs se týká software, protokolů, modelů a dalších materiálů důležitých pro ověřitelnost a opětovné využití. Ne všechny musí být publikované nebo trvale uchované; jejich hodnotu, práva a režim je nutné posoudit.","update":["Předvídat významné výstupy mimo datasety.","Určit plán dokumentace, zacházení s právy a možností zveřejnění.","Průběžně zapisovat verze a závislosti relevantního software či postupů.","Uzavřít seznam výstupů, licence, umístění a návody pro opětovné využití."],"example":{"FIM":"Pro posouzené skripty, modely a technickou dokumentaci stanovíme způsob uchování či sdílení, verzování a odpovídající licenční podmínky.","PřF":"Vedle datasetů posoudíme uchování či sdílení terénních a laboratorních protokolů, skriptů, kalibračních postupů a další metodické dokumentace."},"doctor":["„Kód není data. Stačí mít jeden notebook, který jednou fungoval.“","„Protokoly? Kdo je bude potřebovat, když máme grafy?“","„Dobře, někdy je návod k analýze stejně cenný jako výsledná tabulka.“"]}];
+const DISCUSSION_PROMPTS=["Co by vás vedlo k rozhodnutí nalezená data nepoužít a raději získat jiná? Kterou informaci o datasetu byste ověřili jako první?","Co je nutné vyřešit před sběrem citlivých dat? Které informace o objemu a formátech lze zpřesnit až po pilotním sběru?","Proč FileSender nenahrazuje dlouhodobé úložiště? Co je nutné ověřit, než do zvolené služby uložíte osobní údaje?","Co by potřeboval další výzkumník, aby vaše data otevřel a správně interpretoval? Které formáty a doprovodné soubory byste předali?","Co přesně znamená hodnota Q3 = 16 nebo T = 16? Který dokument by měl její význam vysvětlovat?","Podle čeho rozhodnete, která data uchovat dlouhodobě? Jaký je rozdíl mezi uchováním dat a jejich veřejným zveřejněním?","Které položky lze skutečně zveřejnit a proč? Jak poznáme, že je repozitář vhodný i pro data s omezeným přístupem? Co konkrétně znamená FAIR, pokud data nelze otevřít?","Které další výstupy potřebuje jiný výzkumník k ověření vašich výsledků? Jak je popíšete a jak rozhodnete o jejich uchování?"];
+const CHAPTERS=["Research Projects", "Reusing Data", "Datasets Overview", "Data Collection and Processing", "Processing Environment and Data Handling", "Data Storage Infrastructures", "Distributions Overview", "Data Organisation", "Metadata and Documentation", "Data Preservation", "Data Access and (Re)Use Restrictions", "Tools Required for Data Access and Reuse", "Other outputs"];
+
+(function(){
+'use strict';
+const $=(id)=>document.getElementById(id);
+const KEY='uhk_mapa_dmp_eosc_km102_workshop_v2';
+const phases=['Před návrhem','Před odevzdáním DMP','Během projektu','Před/po dokončení'];
+const RESOURCES=[{"group":"Tvorba DMP a metodiky","items":[{"label":"DSW – česká instance EOSC","url":"https://dmp.eosc.cz/","description":"Tvorba pracovního DMP podle českého znalostního modelu."},{"label":"Data Stewardship Wizard","url":"https://ds-wizard.org/","description":"Oficiální stránky DSW."},{"label":"DMPonline (DCC)","url":"https://dmponline.dcc.ac.uk/","description":"Šablony DMP podle potřeb institucí a poskytovatelů."},{"label":"ARGOS (OpenAIRE)","url":"https://argos.openaire.eu/portal/","description":"Alternativní nástroj pro tvorbu DMP."},{"label":"FAIR Wizard","url":"https://fair-wizard.com/","description":"Interaktivní průvodce FAIR plánováním."},{"label":"CESSDA Data Management Expert Guide","url":"https://dmeg.cessda.eu/","description":"Praktická metodika dokumentace, ochrany a sdílení dat."}]},{"group":"Práce, sdílení a přenos dat","items":[{"label":"CESNET ownCloud","url":"https://www.cesnet.cz/sluzby/datova-uloziste-3/owncloud-16","description":"Synchronizace a pracovní sdílení souborů."},{"label":"CESNET FileSender","url":"https://www.cesnet.cz/sluzby/datova-uloziste-3/filesender-15","description":"Jednorázové předání větších souborů; nejde o repozitář."},{"label":"CESNET – datová úložiště","url":"https://www.cesnet.cz/sluzby/datova-uloziste-3","description":"Přehled dalších možností ukládání dat."}]},{"group":"FAIR, repozitáře a dokumentace","items":[{"label":"re3data","url":"https://www.re3data.org/","description":"Vyhledávání a posuzování datových repozitářů."},{"label":"OpenAIRE AMNESIA","url":"https://www.openaire.eu/amnesia-data-anonymization/","description":"Informace o nástroji pro anonymizaci dat."},{"label":"CESSDA Vocabulary Service","url":"https://vocabularies.cessda.eu/","description":"Řízené slovníky a standardizovaná terminologie."},{"label":"README šablony – Czech Data Steward Community","url":"https://github.com/Czech-Data-Steward-Community/README_FILES","description":"Příklady a vzory dokumentace datasetů."}]}];
+const CREDITS="Koncepce a odborná příprava: Barbora Horáková, Oddělení pro Open Science UHK. Herní scénář a programové zpracování vznikly ve spolupráci s ChatGPT (OpenAI).";
+function resourcesText(){return RESOURCES.map(g=>g.group+'\n'+g.items.map(r=>'• '+r.label+': '+r.url).join('\n')).join('\n\n')}
+function resourcesMarkup(){return `<section class="resourcesSection" aria-label="Užitečné odkazy"><h3>Užitečné nástroje pro další práci s DMP</h3><p class="small subtle">Rozcestník vychází ze závěrečných slidů školení. Odkazy se objeví také ve staženém Wordu.</p><div class="resourcesGrid">${RESOURCES.map(g=>`<div class="resourcesGroup"><h4>${esc(g.group)}</h4>${g.items.map(r=>`<div class="resource"><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.label)} ↗</a><small>${esc(r.description)}</small></div>`).join('')}</div>`).join('')}</div></section>`}
+
+const fresh=()=>({track:'FIM',current:0,started:false,steps:MISSIONS.map(()=>({answer:null,submitted:false,revealed:false,note:''}))});
+let state=fresh();
+try{
+ const saved=JSON.parse(localStorage.getItem(KEY)||'null');
+ if(saved&&['FIM','PřF'].includes(saved.track)&&Array.isArray(saved.steps)&&saved.steps.length===MISSIONS.length){
+  state={...fresh(),...saved};
+  state.steps=MISSIONS.map((_,i)=>({...fresh().steps[i],...saved.steps[i]}));
+ }
+}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
+function eXml(s){return esc(s)}
+const alpha=['A','B','C','D','E','F'];
+const step=(i)=>state.steps[i];
+const solved=()=>state.steps.filter(s=>s.revealed).length;
+function ready(i){return i===0||state.steps.slice(0,i).every(s=>s.revealed)}
+function goto(i){
+ if(!ready(i))return;
+ state.started=true;state.current=i;persist();
+ $('startScreen').hidden=true;$('finalScreen').hidden=true;$('gameLayout').hidden=false;
+ $('mapPanel').hidden=false;
+ renderEverything();
+ window.scrollTo({top:0,behavior:'instant'});
+}
+function setBranch(which){
+ if(state.started&&state.track!==which&&!confirm('Při změně oboru začneš nový případ. Pokračovat?'))return;
+ if(state.track!==which&&state.started){state=fresh()}
+ state.track=which;persist();refreshTop();
+}
+function refreshTop(){
+ $('branchTag').textContent=state.track+' · modelový projekt';
+ $('topProgress').textContent=solved()+'/8 dílků';
+ $('trackFIM').classList.toggle('active',state.track==='FIM');
+ $('trackPrF').classList.toggle('active',state.track==='PřF');
+}
+function mapSVG(isComplete=false){
+ const done=MISSIONS.map((_,i)=>isComplete||step(i).revealed);
+ const centers=MISSIONS.map((m,i)=>({x:20+((i<4?i:7-i)*245)+110,y:i<4?60:176}));
+ const path=centers.map((p,i)=>(i===0?'M':'L')+p.x+','+p.y).join(' ');
+ const colors=['#8edbcc','#96c6db','#bda1e8','#f1c788','#8ad1ba','#8fb5d8','#d5b2cf','#f6d6a2'];
+ const glyphs=[
+ '<circle cx="-5" cy="-4" r="10"/><path d="M3 4 L15 16"/>',
+ '<rect x="-18" y="-13" width="36" height="26" rx="3"/><path d="M-18 -4 H18 M-18 5 H18 M-5 -13 V13"/>',
+ '<path d="M-17 1 V-10 H-5 M17 -1 V10 H5"/><circle cx="-2" cy="-1" r="8"/><path d="M-2 -9 V-16 M-2 7 V15"/>',
+ '<path d="M-18 -4 H15 M8 -11 L15 -4 L8 3 M18 10 H-15 M-8 3 L-15 10 L-8 17"/>',
+ '<path d="M-18 -10 Q-8 -15 1 -10 T18 -10 M-18 0 Q-8 -5 1 0 T18 0 M-18 10 Q-8 5 1 10 T18 10"/>',
+ '<path d="M-15 -16 H15 V16 H-15 Z M-10 -9 H10 M-10 0 H10 M-10 9 H5"/>',
+ '<circle cx="-6" cy="-7" r="10"/><path d="M0 1 L14 15 M10 11 L15 6"/>',
+ '<path d="M0 -18 L5 -5 L18 0 L5 5 L0 18 L-5 5 L-18 0 L-5 -5 Z"/>'
+ ];
+ let text=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 234" role="img" aria-label="Mapa DMP: ${done.filter(Boolean).length} z 8 dílků odkryto">
+ <defs><linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#142e39"/><stop offset="1" stop-color="#0c1c27"/></linearGradient><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter></defs>
+ <rect width="1000" height="234" rx="22" fill="url(#sea)"/>
+ <g fill="#8fc7d4" opacity=".27">${Array.from({length:47},(_,i)=>`<circle cx="${(i*139+43)%1000}" cy="${(i*79+31)%228}" r="${i%7===0?2:1}"/>`).join('')}</g>
+ <path d="${path}" fill="none" stroke="#395d66" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="${path}" fill="none" stroke="#8fd7c9" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 10" opacity=".6"/>`;
+ MISSIONS.forEach((m,i)=>{
+   const col=i<4?i:7-i;const x=20+col*245,y=i<4?10:126,isOpen=done[i];
+   const accent=colors[i];
+   text+=`<g><rect x="${x}" y="${y}" width="220" height="102" rx="16" fill="${isOpen?'#203e45':'#1c2b36'}" stroke="${isOpen?accent:'#45616a'}" stroke-width="${isOpen?2.6:1.4}"/>`;
+   if(isOpen)text+=`<rect x="${x+5}" y="${y+5}" width="210" height="92" rx="13" fill="${accent}" opacity=".08"/>`;
+   text+=`<text x="${x+17}" y="${y+19}" fill="${isOpen?'#c1e9dd':'#8099a4'}" font-family="Arial,sans-serif" font-size="13" font-weight="700">MISE ${i+1} · DSW ${m.chap.join(' + ')}</text>`;
+   if(isOpen)text+=`<g transform="translate(${x+110} ${y+52})" stroke="${accent}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">${glyphs[i]}</g>`;
+   else text+=`<text x="${x+110}" y="${y+62}" fill="#607984" text-anchor="middle" font-family="Arial,sans-serif" font-size="34">?</text>`;
+   text+=`<text x="${x+110}" y="${y+79}" fill="${isOpen?'#f2f7ee':'#8da5ad'}" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="13">${esc(isOpen?m.short:'ZAMČENO')}</text>`;
+   text+=`<text x="${x+110}" y="${y+96}" fill="${isOpen?'#b1edcd':'#728b95'}" text-anchor="middle" font-family="Arial,sans-serif" font-size="11">${isOpen?'OK · Díl mapy získán':'Čeká na rozbor'}</text></g>`;
+ });
+ return text+'</svg>';
+}
+function renderMap(){
+ $('mapGraphic').innerHTML=mapSVG();
+ $('mapHint').textContent=solved()===8?'Všech osm dílků je odkrytých. Mapa je sestavená.':solved()+' dílků odkryto · odemkni další po společném rozboru';
+ refreshTop();
+}
+function rowsOf(m){return Array.isArray(m.rows)?m.rows:m.rows[state.track]}
+function labels(m,val){
+ if(!val)return 'Zatím nezodpovězeno';
+ if(m.kind==='single')return alpha[m.options.findIndex(v=>v[0]===val)]+': '+(m.options.find(v=>v[0]===val)?.[1]||'');
+ if(m.kind==='multi')return (Array.isArray(val)?val:[]).map(v=>alpha[m.options.findIndex(x=>x[0]===v)]+': '+(m.options.find(x=>x[0]===v)?.[1]||v)).join('\n');
+ return rowsOf(m).map(([id,title])=>title+' → '+(m.choices.find(x=>x[0]===val[id])?.[1]||'—')).join('\n')+(m.repoQuiz?'\n\nVýběr repozitáře → '+(m.repoQuiz.options.find(x=>x[0]===val.__repo)?.[1]||'—'):'');
+}
+function equalAnswers(m,a,b){
+ if(m.kind==='single')return a===b;
+ if(m.kind==='multi')return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every(v=>b.includes(v));
+ return a&&b&&Object.keys(b).every(k=>a[k]===b[k]);
+}
+function optionMarkup(m,s){
+ if(m.kind==='single'||m.kind==='multi'){
+  const a=s.answer;return `<div class="options">${m.options.map(([key,title],ix)=>{
+    const selected=Array.isArray(a)?a.includes(key):a===key;
+    return `<label class="option"><input type="${m.kind==='single'?'radio':'checkbox'}" name="answer" value="${esc(key)}" ${selected?'checked':''} ${s.submitted?'disabled':''}><span class="letter">${alpha[ix]}.</span><span>${esc(title)}</span></label>`;
+  }).join('')}</div>`;
+ }
+ return `<div class="options">${rowsOf(m).map(([id,title])=>`<div class="matchrow"><label for="row_${id}">${esc(title)}</label><select id="row_${id}" data-row="${esc(id)}" ${s.submitted?'disabled':''}><option value="">— Vyber postup —</option>${m.choices.map(([k,label])=>`<option value="${esc(k)}" ${s.answer&&s.answer[id]===k?'selected':''}>${esc(label)}</option>`).join('')}</select></div>`).join('')}</div>${m.repoQuiz?`<fieldset class="repoQuiz"><legend>2. krok · Volba vhodného repozitáře</legend><p>${esc(m.repoQuiz.question)}</p><div class="repoOptions">${m.repoQuiz.options.map(([key,title])=>`<label class="option"><input type="radio" name="repoAnswer" value="${esc(key)}" ${s.answer&&s.answer.__repo===key?'checked':''} ${s.submitted?'disabled':''}><span class="letter">${esc(key.toUpperCase())}.</span><span>${esc(title)}</span></label>`).join('')}</div></fieldset>`:''}`;
+}
+function resultMarkup(m,s){
+ if(!s.revealed)return '';
+ const match=equalAnswers(m,s.answer,m.correct);
+ const repoInfo=m.repoQuiz?`<section class="fairLesson" aria-label="FAIR a výběr repozitáře">
+   <h4>FAIR ≠ všechna data veřejně</h4>
+   <p><strong>FAIR</strong> znamená <em>dohledatelná, dostupná za jasných podmínek, interoperabilní a znovupoužitelná</em>. Přístup může být i řízený; citlivá data se nemusí zveřejnit. U omezených dat lze často zveřejnit <strong>bezpečná metadata</strong>.</p>
+   <h4>Kam dataset skutečně uložit?</h4>
+   <p><strong>Repozitář pro publikaci</strong> není totéž co pracovní synchronizace nebo přenos souboru. Před volbou ověř: vhodnost pro obor a typ dat, požadavky projektu, práva a citlivost, trvalý identifikátor, metadata, licence, přístupové režimy/embargo a podmínky dlouhodobého uchování.</p>
+   <p class="small subtle">Neexistuje jeden univerzálně správný repozitář. U skutečného výzkumu je třeba nejprve znát obor, citlivost a požadavky poskytovatele.</p>
+  </section>`:'';
+ return `<section class="compare" aria-label="Doporučené řešení">
+  <div class="kicker">3 · Společné odhalení · dílek mapy získán</div>
+  <h3>${match?'✓ Rozhodnutí odpovídá doporučenému postupu':'↻ Rozhodnutí jsme společně zpřesnili'}</h3>
+  <p class="small subtle">Zadání i možnosti zůstávají nahoře. Níže porovnáš svou odpověď s doporučeným řešením.</p>
+  <p class="small" style="margin:12px 0 0"><b>Stejná otázka:</b> ${esc(m.question)}</p>
+  ${m.kind==='match'?`<div class="decisionTableWrap"><table class="decisionTable" aria-label="Porovnání přiřazených postupů">
+    <thead><tr><th>Položka / situace</th><th>Vaše odpověď</th><th>Doporučené řešení</th></tr></thead>
+    <tbody>${rowsOf(m).map(([id,title])=>`<tr><th scope="row">${esc(title)}</th><td data-label="Vaše odpověď">${esc(m.choices.find(x=>x[0]===s.answer[id])?.[1]||'—')}</td><td data-label="Doporučené řešení">${esc(m.choices.find(x=>x[0]===m.correct[id])?.[1]||'—')}</td></tr>`).join('')}
+    ${m.repoQuiz?`<tr><th scope="row">${esc(m.repoQuiz.question)}</th><td data-label="Vaše odpověď">${esc(m.repoQuiz.options.find(x=>x[0]===s.answer.__repo)?.[1]||'—')}</td><td data-label="Doporučené řešení">${esc(m.repoQuiz.options.find(x=>x[0]===m.correct.__repo)?.[1]||'—')}</td></tr>`:''}
+    </tbody></table></div>`:
+  `<div class="feedback">
+    <div class="feed yours ${match?'good':''}"><strong>Vaše odpověď</strong><div class="answer" style="white-space:pre-wrap">${esc(labels(m,s.answer))}</div></div>
+    <div class="feed good"><strong>Doporučené řešení</strong><div class="answer" style="white-space:pre-wrap">${esc(labels(m,m.correct))}</div></div>
+  </div>`}
+  <div class="kicker">Proč</div><p class="why">${esc(m.why)}</p>
+  ${repoInfo}
+  <label class="note" for="noteText">Moje pracovní formulace do DMP</label>
+  <textarea id="noteText" placeholder="Zapiš vlastní doporučení. Můžeš ho upravit podle svého projektu.">${esc(s.note)}</textarea>
+  <p class="helper">Vzor k úpravě: ${esc(m.example[state.track])}</p>
+  <div class="actions"><button class="btn ghost" id="useExample">Převzít vzor k úpravě</button></div>
+  <section class="phasebox" aria-label="Výstup mise: Kdy doplnit nebo aktualizovat DMP">
+   <div class="phaseHeadline"><span class="kicker">Výstup mise · Zapiš si do DMP</span><h4>↻ Kdy doplnit nebo aktualizovat DMP</h4></div>
+   <p class="tiny subtle" style="margin:6px 0 13px">Orientační výukové milníky. Závazné termíny určují pravidla konkrétního projektu a poskytovatele.</p>
+   <table class="phaseTable"><thead><tr><th>Fáze projektu</th><th>Co doplnit nebo ověřit</th></tr></thead>
+   <tbody>${m.update.map((v,i)=>`<tr><th scope="row">${esc(phases[i])}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>
+  </section>
+ </section>`;
+}
+function renderMission(){
+ const i=state.current,m=MISSIONS[i],s=step(i);
+ const chText=m.chap.map(n=>n+'. '+CHAPTERS[n-1]).join(' · ');
+ $('chapterInfo').innerHTML=`<b>Vazba na kapitoly EOSC DSW:</b><br>${m.chap.map(n=>esc(n+'. '+CHAPTERS[n-1])).join('<br>')}<br><br><b>Fáze modelového případu:</b><br>${esc(m.phase)}`;
+ $('doctorQuote').textContent=m.doctor[s.revealed?2:s.submitted?1:0];
+ $('doctorFoot').textContent=s.revealed?'Rozbor dokončen. Můžeš si upravit formulaci do DMP.':s.submitted?'Než odhalíš doporučení, porovnejte argumenty.':'Co je na této radě problematické?';
+ $('stepper').innerHTML=['Rozhodnutí','Rozbor','Odemčení'].map((x,k)=>`<span class="${(s.revealed?2:s.submitted?1:0)===k?'active':''}">${k+1}. ${x}</span>`).join('');
+ $('missionCard').innerHTML=`
+  <div class="missionHead"><div class="kicker">Mise ${i+1} / 8 · ${esc(m.phase)}</div><h2>${esc(m.title)}</h2><p class="subtle">DSW: ${esc(chText)}</p></div>
+  <div class="missionMain">
+  <div class="scene"><div class="kicker">Zadání · modelový případ ${esc(state.track)}</div><p>${esc(m.case[state.track])}</p></div>
+  <div class="kicker">1 · Samostatné rozhodnutí</div><div class="question">${esc(m.question)}</div>
+  ${optionMarkup(m,s)}
+  <div class="actions">
+    ${!s.submitted?`<button class="btn gold" id="submitBtn">${s.revealed?'Uložit opravenou odpověď':'Potvrdit odpověď'}</button>`:''}
+    ${s.submitted?`<span class="badge">✓ Odpověď zaznamenána</span>`:''}
+  </div>
+  ${s.submitted&&!s.revealed?`<div class="discuss"><h3>2 · Společný rozbor s lektorkou</h3><p>Co vás vedlo k této volbě? ${esc(DISCUSSION_PROMPTS[i])} Po společném rozboru odkryjte řešení na všech zařízeních.</p><div class="actions"><button class="btn gold" id="revealBtn">Odhalit doporučené řešení a dílek mapy ✦</button></div></div>`:''}
+  ${resultMarkup(m,s)}
+  ${s.revealed?`<div class="actions">${i<7?`<button class="btn gold" id="nextBtn">Odemknout misi ${i+2} →</button>`:`<button class="btn gold" id="finishBtn">Složit celou Mapu DMP →</button>`}
+  ${s.submitted?`<button class="btn ghost" id="editBtn">↻ Upravit odpověď</button>`:''}</div>`:''}
+  <div class="actions"><button class="btn ghost" id="prevBtn" ${i===0?'disabled':''}>← Předchozí mise</button><span class="small subtle">Postup: ${solved()}/8 dokončeno</span></div>
+  </div>`;
+ const sub=$('submitBtn');if(sub)sub.addEventListener('click',submit);
+ const rev=$('revealBtn');if(rev)rev.addEventListener('click',()=>{
+  s.revealed=true;persist();renderEverything();
+ });
+ const edit=$('editBtn');if(edit)edit.addEventListener('click',()=>{s.submitted=false;persist();renderMission();});
+ const next=$('nextBtn');if(next)next.addEventListener('click',()=>goto(i+1));
+ const prev=$('prevBtn');if(prev)prev.addEventListener('click',()=>goto(i-1));
+ const finish=$('finishBtn');if(finish)finish.addEventListener('click',finishGame);
+ const note=$('noteText');if(note)note.addEventListener('input',(e)=>{s.note=e.target.value;persist()});
+ const use=$('useExample');if(use)use.addEventListener('click',()=>{s.note=m.example[state.track];$('noteText').value=s.note;persist();$('noteText').focus();});
+}
+function capture(m){
+ if(m.kind==='single')return document.querySelector('#missionCard input[name="answer"]:checked')?.value||null;
+ if(m.kind==='multi'){const a=Array.from(document.querySelectorAll('#missionCard input[name="answer"]:checked')).map(e=>e.value);return a.length?a:null}
+ const out={};document.querySelectorAll('#missionCard select[data-row]').forEach(e=>{out[e.dataset.row]=e.value;});
+ if(m.repoQuiz)out.__repo=document.querySelector('#missionCard input[name="repoAnswer"]:checked')?.value||"";
+ return Object.values(out).every(v=>v)?out:null;
+}
+function submit(){
+ const m=MISSIONS[state.current],s=step(state.current);
+ const answer=capture(m);if(!answer){alert('Nejprve odpověz na otázku – případně přiřaď všechny řádky.');return}
+ s.answer=answer;s.submitted=true;persist();renderEverything();
+}
+function renderEverything(){renderMap();renderMission()}
+function report(){
+ return MISSIONS.map((m,i)=>({
+  n:i+1,chaps:m.chap.map(n=>n+'. '+CHAPTERS[n-1]).join(' | '),title:m.title,
+  question:m.question,answer:labels(m,step(i).answer),recommended:labels(m,m.correct),
+  formulation:step(i).note.trim()||'[Zatím nedoplněno – uprav podle projektu]',
+  hint:m.update.map((v,j)=>phases[j]+': '+v).join('\n'),
+  why:m.why,model:m.example[state.track]
+ }));
+}
+function reportAsText(){
+ return [
+ 'MŮJ PRACOVNÍ DMP · DATOVÁ DETEKTIVKA · MAPA DMP',
+ 'Český DSW Data Management Planning KM 1.0.2 | Modelový obor: '+state.track,
+ 'Pracovní zápis ze hry. Nejedná se o úplný, posouzený ani závazný DMP.','',
+ ...report().flatMap(r=>[
+  'MISE '+r.n+' · '+r.title,'Kapitoly DSW: '+r.chaps,
+  'Otázka: '+r.question,
+  'Moje odpověď: '+r.answer,
+  'Doporučený postup: '+r.recommended,
+  'Moje pracovní formulace: '+r.formulation,
+  'Kdy aktualizovat:\n'+r.hint,'',
+ ]),
+ 'UŽITEČNÉ NÁSTROJE A ODKAZY','',resourcesText(),'',CREDITS,'','Ověř konkrétní požadavky poskytovatele, projektu, instituce a právní/etické podmínky.'
+ ].join('\n');
+}
+function setStatus(t){const el=$('exportStatus');if(el)el.textContent=t;}
+function downloadBlob(blob,name){
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+async function copyReport(){
+ try{
+  if(!navigator.clipboard?.writeText)throw new Error('clipboard not available');
+  await navigator.clipboard.writeText(reportAsText());setStatus('Text pracovního DMP byl zkopírován.');
+ }catch(e){
+  $('copyFallback').classList.add('show');const t=$('fallbackText');t.value=reportAsText();t.focus();t.select();
+  setStatus('Automatické kopírování není povolené. Níže označ text a stiskni Ctrl+C.');
+ }
+}
+function reportAsHTML(){
+ return `<div class="printArea"><h1>Můj pracovní DMP – Mapa DMP</h1><p>Modelový obor: ${esc(state.track)} · Český EOSC KM 1.0.2</p><p><em>Pracovní verze z výukové hry; ověř v konkrétním projektu.</em></p>
+ ${report().map(r=>`<section class="printSection"><h2>${esc('Mise '+r.n+' · '+r.title)}</h2><div>DSW: ${esc(r.chaps)}</div><p><b>Moje odpověď:</b> ${esc(r.answer).replace(/\n/g,'<br>')}</p><p><b>Doporučený postup:</b> ${esc(r.recommended).replace(/\n/g,'<br>')}</p><p><b>Pracovní formulace:</b> ${esc(r.formulation)}</p><p><b>Aktualizace:</b> ${esc(r.hint).replace(/\n/g,'<br>')}</p></section>`).join('')}<section class="printSection"><h2>Užitečné nástroje a odkazy</h2>${RESOURCES.map(g=>`<h3>${esc(g.group)}</h3><ul>${g.items.map(r=>`<li><b>${esc(r.label)}:</b> ${esc(r.url)}</li>`).join('')}</ul>`).join('')}<p>${esc(CREDITS)}</p></section></div>`;
+}
+function finalHTML(){
+ const out=report();
+ return `<div class="kicker" style="text-align:center">Osm odhalených důkazů · Závěrečný spis</div>
+ <div class="finalStamp">✓ MAPA DMP SESTAVENA</div><h2 class="finalTitle">Případ uzavřen. DMP pokračuje dál.</h2>
+ <p class="finalExplain">Dokončil/a jsi osm herních misí navazujících na všech 13 kapitol českého EOSC KM 1.0.2. Získal/a jsi <b>pracovní zápis rozhodnutí</b>, který je nutné doplnit podle skutečného projektu.</p>
+ <div class="finalMap">${mapSVG(true)}</div>
+ <div class="actions noPrint"><button class="btn gold" id="exportWord">⬇ Stáhnout pracovní DMP (Word)</button><button class="btn ghost" id="exportSvg">⬇ Stáhnout Mapu DMP (SVG)</button><button class="btn ghost" id="copyBtn">Kopírovat DMP</button><button class="btn ghost" id="printBtn">Tisk / PDF</button></div>
+ <p id="exportStatus" class="status" role="status"></p><div id="copyFallback" class="copyFallback"><label class="note" for="fallbackText">Text k ručnímu kopírování</label><textarea id="fallbackText" rows="14"></textarea></div>
+ <div class="line"></div><h3>Co bude v pracovním dokumentu</h3>${out.map(r=>`<section class="reportItem"><h3>${esc('Mise '+r.n+': '+r.title)}</h3><p class="small subtle">${esc(r.chaps)}</p><p class="small"><b>Moje formulace:</b> ${esc(r.formulation)}</p></section>`).join('')}
+ ${resourcesMarkup()}<p class="creditsNote">${esc(CREDITS)}</p><div class="actions"><button class="btn ghost" id="goBack">← Vrátit se k poslední misi</button><button class="btn ghost" id="restartEnd">Začít nový případ ↻</button></div>`;
+}
+function finishGame(){
+ if(solved()!==8)return;
+ state.current=8;persist();
+ $('startScreen').hidden=true;$('gameLayout').hidden=true;$('finalScreen').hidden=false;
+ $('mapPanel').hidden=true;
+ $('finalScreen').innerHTML=finalHTML();renderMap();window.scrollTo({top:0,behavior:'instant'});
+ $('exportWord').addEventListener('click',()=>{
+  try{
+   downloadBlob(makeDocx(),'Muj_pracovni_DMP_EOSC_Mapa_'+(state.track==='FIM'?'FIM':'PrF')+'.docx');
+   setStatus('Pracovní DMP je připravený ke stažení. Kdyby prohlížeč stahování blokoval, použij kopírování.');
+  }catch(e){console.error(e);$('copyFallback').classList.add('show');$('fallbackText').value=reportAsText();setStatus('Export Word selhal; použij zobrazený text k ručnímu kopírování.');}
+ });
+ $('exportSvg').addEventListener('click',()=>{downloadBlob(new Blob([mapSVG(true)],{type:'image/svg+xml;charset=utf-8'}),'Mapa_DMP_EOSC_hotovo.svg');setStatus('Mapa DMP byla připravena ke stažení jako SVG.')});
+ $('copyBtn').addEventListener('click',copyReport);
+ $('printBtn').addEventListener('click',()=>{$('printArea').innerHTML=reportAsHTML();window.print();});
+ $('goBack').addEventListener('click',()=>goto(7));
+ $('restartEnd').addEventListener('click',reset);
+}
+function reset(){
+ if(!confirm('Opravdu vymazat své odpovědi a začít nový případ?'))return;
+ state=fresh();persist();$('startScreen').hidden=false;$('gameLayout').hidden=true;$('finalScreen').hidden=true;
+ $('mapPanel').hidden=false;
+ renderMap();refreshTop();window.scrollTo({top:0,behavior:'instant'});
+}
+$('trackFIM').addEventListener('click',()=>setBranch('FIM'));
+$('trackPrF').addEventListener('click',()=>setBranch('PřF'));
+$('startBtn').addEventListener('click',()=>goto(0));
+$('resetBtn').addEventListener('click',reset);
+refreshTop();renderMap();
+if(state.started){if(solved()===8&&state.current===8)finishGame();else goto(state.current);}
+function wordParagraph(t,opt={}){
+ const rpr=(opt.bold?'<w:b/>':'')+(opt.color?`<w:color w:val="${opt.color}"/>`:'')+(opt.size?`<w:sz w:val="${opt.size}"/>`:'');
+ const ppr=(opt.after?`<w:spacing w:after="${opt.after}"/>`:'')+(opt.keep?'<w:keepNext/>':'');
+ return `<w:p>${ppr?`<w:pPr>${ppr}</w:pPr>`:''}<w:r>${rpr?`<w:rPr>${rpr}</w:rPr>`:''}<w:t xml:space="preserve">${eXml(t)}</w:t></w:r></w:p>`;
+}
+function wordHyperlink(label, rid){
+ return `<w:p><w:r><w:t xml:space="preserve">• </w:t></w:r><w:hyperlink r:id="${rid}" w:history="1"><w:r><w:rPr><w:color w:val="087E85"/><w:u w:val="single"/></w:rPr><w:t>${eXml(label)}</w:t></w:r></w:hyperlink></w:p>`;
+}
+function wordPhaseTable(items){
+ const cell=(t,w,bold=false)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/><w:shd w:fill="${bold?'DDEDE9':'F7FAF9'}"/></w:tcPr>${wordParagraph(t,{bold,size:17,color:'233D43',after:20})}</w:tc>`;
+ const row=(a,b,bold=false)=>`<w:tr>${cell(a,2900,bold)}${cell(b,6700,bold)}</w:tr>`;
+ return `<w:tbl><w:tblPr><w:tblW w:w="9600" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="A6C6BC"/><w:bottom w:val="single" w:sz="6" w:color="A6C6BC"/><w:insideH w:val="single" w:sz="4" w:color="CCDCD8"/></w:tblBorders></w:tblPr><w:tblGrid><w:gridCol w:w="2900"/><w:gridCol w:w="6700"/></w:tblGrid>${row('Fáze projektu','Co doplnit nebo ověřit',true)}${items.map((t,i)=>row(phases[i],t)).join('')}</w:tbl>`;
+}
+function makeDocxXml(){
+ const p=[
+  wordParagraph('MŮJ PRACOVNÍ DMP · MAPA DMP',{bold:true,size:34,color:'146257',after:135,keep:true}),
+  wordParagraph('Datová detektivka UHK · český EOSC Data Management Planning KM 1.0.2',{size:20,color:'576A73',after:60}),
+  wordParagraph('Modelový obor: '+state.track+' | Výuková pracovní verze, nikoliv úplný ani závazný DMP.',{size:19,after:180})
+ ];
+ report().forEach(r=>{
+  p.push(wordParagraph('MISE '+r.n+' · '+r.title,{bold:true,size:27,color:'17685D',after:80,keep:true}));
+  p.push(wordParagraph('Kapitoly DSW: '+r.chaps,{size:17,color:'576A73',after:75}));
+  p.push(wordParagraph('OTÁZKA',{bold:true,size:17,color:'646f7b',after:30}));
+  p.push(wordParagraph(r.question,{size:19,after:70}));
+  p.push(wordParagraph('MOJE ROZHODNUTÍ',{bold:true,size:17,color:'646f7b',after:30}));
+  r.answer.split('\n').forEach(t=>p.push(wordParagraph(t,{size:19,after:35})));
+  p.push(wordParagraph('DOPORUČENÝ POSTUP (K DISKUSI)',{bold:true,size:17,color:'646f7b',after:30}));
+  r.recommended.split('\n').forEach(t=>p.push(wordParagraph(t,{size:18,after:35})));
+  p.push(wordParagraph('MOJE PRACOVNÍ FORMULACE',{bold:true,size:18,color:'17685D',after:40}));
+  p.push(wordParagraph(r.formulation,{size:20,after:100}));
+  p.push(wordParagraph('KDY DMP DOPLNIT NEBO AKTUALIZOVAT',{bold:true,size:17,color:'646f7b',after:30}));
+  p.push(wordPhaseTable(MISSIONS[r.n-1].update));
+  if(r.n===7)p.push(wordParagraph('DŮLEŽITÉ: FAIR neznamená všechna data otevřená. I omezená data mohou být dohledatelná a mít bezpečná veřejná metadata. Při výběru repozitáře ověř obor, citlivost a požadavky projektu.',{bold:true,size:18,color:'17685D',after:80}));
+  p.push(wordParagraph('Příklad k úpravě: '+r.model,{size:17,color:'667680',after:260}));
+ });
+ p.push(wordParagraph('UŽITEČNÉ NÁSTROJE A ODKAZY',{bold:true,size:27,color:'17685D',after:90,keep:true}));
+ let linkRid=2;
+ RESOURCES.forEach(g=>{
+  p.push(wordParagraph(g.group,{bold:true,size:21,color:'233D43',after:60,keep:true}));
+  g.items.forEach(r=>{p.push(wordHyperlink(r.label, 'rId'+linkRid++)); p.push(wordParagraph(r.description,{size:16,color:'62757B',after:85}));});
+ });
+ p.push(wordParagraph(CREDITS,{size:17,color:'576A73',after:75}));
+ p.push(wordParagraph('Poznámka: údaje vždy ověř podle skutečného projektu, poskytovatele, instituce a příslušných právních/etických podmínek.',{size:17,color:'647680'}));
+ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${p.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="1050" w:bottom="900" w:left="1050"/></w:sectPr></w:body></w:document>`;
+}
+function zipDocx(entries){
+ const enc=new TextEncoder(),local=[],central=[];let offset=0;
+ function u16(v,n,p){v[p]=n&255;v[p+1]=(n>>>8)&255}
+ function u32(v,n,p){v[p]=n&255;v[p+1]=(n>>>8)&255;v[p+2]=(n>>>16)&255;v[p+3]=(n>>>24)&255}
+ const crcTable=Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=(n&1)?(0xEDB88320^(n>>>1)):(n>>>1);return n>>>0});
+ function crc(bytes){let n=0xFFFFFFFF;for(const b of bytes)n=(n>>>8)^crcTable[(n^b)&255];return(n^0xFFFFFFFF)>>>0}
+ for(const [name,content] of entries){
+  const nb=enc.encode(name),data=enc.encode(content),check=crc(data);
+  const lh=new Uint8Array(30+nb.length);
+  u32(lh,0x04034b50,0);u16(lh,20,4);u16(lh,0,6);u16(lh,0,8);
+  u32(lh,check,14);u32(lh,data.length,18);u32(lh,data.length,22);u16(lh,nb.length,26);
+  lh.set(nb,30);local.push(lh,data);
+  const ch=new Uint8Array(46+nb.length);
+  u32(ch,0x02014b50,0);u16(ch,20,4);u16(ch,20,6);
+  u32(ch,check,16);u32(ch,data.length,20);u32(ch,data.length,24);u16(ch,nb.length,28);
+  u32(ch,offset,42);ch.set(nb,46);central.push(ch);offset+=lh.length+data.length;
+ }
+ const centralSize=central.reduce((n,x)=>n+x.length,0),end=new Uint8Array(22);
+ u32(end,0x06054b50,0);u16(end,entries.length,8);u16(end,entries.length,10);
+ u32(end,centralSize,12);u32(end,offset,16);
+ return new Blob([...local,...central,end],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+function makeDocx(){
+ const types=`<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
+ const relationships=`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`;
+ const documentRelationships=`<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${RESOURCES.flatMap(g=>g.items).map((r,i)=>`<Relationship Id="rId${i+2}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${eXml(r.url)}" TargetMode="External"/>`).join('')}</Relationships>`;
+ return zipDocx([['[Content_Types].xml',types],['_rels/.rels',relationships],['word/document.xml',makeDocxXml()],['word/_rels/document.xml.rels',documentRelationships]]);
+}
+})();
+
+</script></body></html>
